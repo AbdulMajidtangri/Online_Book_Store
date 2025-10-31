@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookNook - Online Bookstore</title>
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #166088;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Layout Components */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 1.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--dark);
+        }
+
+        /* Main Content */
+        main {
+            min-height: calc(100vh - 140px);
+            padding: 2rem 0;
+        }
+
+        /* Page Sections */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(74, 111, 165, 0.8), rgba(22, 96, 136, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%234a6fa5"/></svg>');
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Search Bar */
+        .search-container {
+            display: flex;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 4px 0 0 4px;
+            font-size: 1rem;
+        }
+
+        .search-btn {
+            padding: 0 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+
+        /* Book Grid */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .book-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .book-image {
+            height: 200px;
+            background-color: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+        }
+
+        .book-info {
+            padding: 1rem;
+        }
+
+        .book-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .book-author {
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .book-price {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .book-detail {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        .book-detail-image {
+            background-color: var(--light-gray);
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        /* Forms */
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        /* Cart */
+        .cart-items {
+            margin-bottom: 2rem;
+        }
+
+        .cart-item {
+            display: flex;
+            background-color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 100px;
+            background-color: var(--light-gray);
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-item-price {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            margin-right: 1rem;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            background-color: var(--light-gray);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-input {
+            width: 40px;
+            text-align: center;
+            margin: 0 0.5rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 4px;
+            padding: 0.25rem;
+        }
+
+        .cart-summary {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .summary-total {
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-top: 1px solid var(--light-gray);
+            padding-top: 1rem;
+        }
+
+        /* Tables */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .table th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+
+        /* Admin Dashboard */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-1 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 2rem;
+        }
+
+        .mt-2 {
+            margin-top: 2rem;
+        }
+
+        .d-none {
+            display: none;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .align-center {
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                margin: 1rem 0;
+                flex-wrap: wrap;
+            }
+
+            .nav-links li {
+                margin: 0.5rem 1rem 0.5rem 0;
+            }
+
+            .book-detail {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-item {
+                flex-direction: column;
+            }
+
+            .cart-item-image {
+                margin-right: 0;
+                margin-bottom: 1rem;
+                width: 100%;
+            }
+
+            .cart-item-actions {
+                margin-top: 1rem;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">BookNook</a>
+                
+                <ul class="nav-links">
+                    <li><a href="#" class="nav-link" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="books">Books</a></li>
+                    <li><a href="#" class="nav-link" data-page="cart">Cart</a></li>
+                    <li><a href="#" class="nav-link" data-page="orders">My Orders</a></li>
+                    <li class="admin-only d-none"><a href="#" class="nav-link" data-page="admin">Admin Dashboard</a></li>
+                </ul>
+                
+                <div class="nav-actions">
+                    <div class="user-info">
+                        <span id="user-greeting" class="d-none">Hello, <span id="username-display"></span></span>
+                        <button id="login-btn" class="btn btn-outline">Login</button>
+                        <button id="logout-btn" class="btn btn-outline d-none">Logout</button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Home Page -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <h1>Welcome to BookNook</h1>
+                <p>Discover your next favorite book from our extensive collection</p>
+                <button class="btn btn-primary" data-page="books">Browse Books</button>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search for books by title, author, or genre...">
+                <button class="search-btn">Search</button>
+            </div>
+            
+            <h2 class="mb-2">Featured Books</h2>
+            <div class="books-grid" id="featured-books">
+                <!-- Featured books will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Books Page -->
+        <section id="books" class="page">
+            <h1 class="mb-2">All Books</h1>
+            
+            <div class="search-container">
+                <input type="text" class="search-input" id="book-search" placeholder="Search for books by title, author, or genre...">
+                <button class="search-btn" id="search-books">Search</button>
+            </div>
+            
+            <div class="books-grid" id="all-books">
+                <!-- All books will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Cart Page -->
+        <section id="cart" class="page">
+            <h1 class="mb-2">Your Shopping Cart</h1>
+            
+            <div id="cart-content">
+                <!-- Cart items will be populated by JavaScript -->
+            </div>
+            
+            <div class="text-center" id="empty-cart-message">
+                <h2>Your cart is empty</h2>
+                <p>Browse our collection and add some books to your cart</p>
+                <button class="btn btn-primary" data-page="books">Browse Books</button>
+            </div>
+        </section>
+
+        <!-- Checkout Page -->
+        <section id="checkout" class="page">
+            <h1 class="mb-2">Checkout</h1>
+            
+            <div class="form-container">
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label class="form-label" for="fullname">Full Name</label>
+                        <input type="text" class="form-control" id="fullname" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" class="form-control" id="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="address">Shipping Address</label>
+                        <textarea class="form-control" id="address" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="payment">Payment Method</label>
+                        <select class="form-control" id="payment" required>
+                            <option value="">Select payment method</option>
+                            <option value="credit">Credit Card</option>
+                            <option value="debit">Debit Card</option>
+                            <option value="paypal">PayPal</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="card-number">Card Number</label>
+                        <input type="text" class="form-control" id="card-number" placeholder="1234 5678 9012 3456">
+                    </div>
+                    
+                    <div class="d-flex justify-between">
+                        <div class="form-group" style="flex: 1; margin-right: 1rem;">
+                            <label class="form-label" for="expiry">Expiry Date</label>
+                            <input type="text" class="form-control" id="expiry" placeholder="MM/YY">
+                        </div>
+                        
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label" for="cvv">CVV</label>
+                            <input type="text" class="form-control" id="cvv" placeholder="123">
+                        </div>
+                    </div>
+                    
+                    <div class="cart-summary mb-2">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span id="checkout-subtotal">$0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping:</span>
+                            <span id="checkout-shipping">$5.00</span>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Total:</span>
+                            <span id="checkout-total">$0.00</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Complete Purchase</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Orders Page -->
+        <section id="orders" class="page">
+            <h1 class="mb-2">Order History</h1>
+            
+            <div id="orders-content">
+                <!-- Orders will be populated by JavaScript -->
+            </div>
+            
+            <div class="text-center" id="no-orders-message">
+                <h2>You haven't placed any orders yet</h2>
+                <p>Start shopping to see your order history here</p>
+                <button class="btn btn-primary" data-page="books">Browse Books</button>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard -->
+        <section id="admin" class="page">
+            <h1 class="mb-2">Admin Dashboard</h1>
+            
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-books">0</div>
+                    <div class="stat-label">Total Books</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-orders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-revenue">$0</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="low-stock">0</div>
+                    <div class="stat-label">Low Stock Items</div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="inventory">Manage Inventory</div>
+                <div class="tab" data-tab="reports">Reports</div>
+            </div>
+            
+            <div class="tab-content active" id="inventory-tab">
+                <div class="d-flex justify-between align-center mb-2">
+                    <h2>Book Inventory</h2>
+                    <button class="btn btn-primary" id="add-book-btn">Add New Book</button>
+                </div>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-table">
+                        <!-- Inventory rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="tab-content" id="reports-tab">
+                <h2 class="mb-2">Sales Reports</h2>
+                
+                <div class="form-group mb-2">
+                    <label class="form-label" for="report-period">Select Period</label>
+                    <select class="form-control" id="report-period">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="quarter">This Quarter</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                
+                <div class="admin-stats mb-2">
+                    <div class="stat-card">
+                        <div class="stat-value" id="period-orders">0</div>
+                        <div class="stat-label">Orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="period-revenue">$0</div>
+                        <div class="stat-label">Revenue</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="period-books">0</div>
+                        <div class="stat-label">Books Sold</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avg-order">$0</div>
+                        <div class="stat-label">Avg. Order Value</div>
+                    </div>
+                </div>
+                
+                <h3 class="mb-1">Top Selling Books</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Units Sold</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-books-table">
+                        <!-- Top books will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Login/Register Modal -->
+        <div id="auth-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                
+                <div class="tabs">
+                    <div class="tab active" data-tab="login">Login</div>
+                    <div class="tab" data-tab="register">Register</div>
+                </div>
+                
+                <div class="tab-content active" id="login-tab">
+                    <h2 class="mb-2">Login to Your Account</h2>
+                    
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label class="form-label" for="login-email">Email</label>
+                            <input type="email" class="form-control" id="login-email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="login-password">Password</label>
+                            <input type="password" class="form-control" id="login-password" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                    </form>
+                </div>
+                
+                <div class="tab-content" id="register-tab">
+                    <h2 class="mb-2">Create New Account</h2>
+                    
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label class="form-label" for="register-name">Full Name</label>
+                            <input type="text" class="form-control" id="register-name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="register-email">Email</label>
+                            <input type="email" class="form-control" id="register-email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="register-password">Password</label>
+                            <input type="password" class="form-control" id="register-password" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="register-confirm">Confirm Password</label>
+                            <input type="password" class="form-control" id="register-confirm" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Detail Modal -->
+        <div id="book-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                
+                <div class="book-detail" id="book-detail-content">
+                    <!-- Book details will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Add/Edit Book Modal -->
+        <div id="book-form-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                
+                <h2 id="book-form-title" class="mb-2">Add New Book</h2>
+                
+                <form id="book-form">
+                    <input type="hidden" id="book-id">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="book-title">Title</label>
+                        <input type="text" class="form-control" id="book-title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="book-author">Author</label>
+                        <input type="text" class="form-control" id="book-author" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="book-genre">Genre</label>
+                        <select class="form-control" id="book-genre" required>
+                            <option value="">Select genre</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-Fiction">Non-Fiction</option>
+                            <option value="Science Fiction">Science Fiction</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Mystery">Mystery</option>
+                            <option value="Romance">Romance</option>
+                            <option value="Thriller">Thriller</option>
+                            <option value="Biography">Biography</option>
+                            <option value="History">History</option>
+                            <option value="Self-Help">Self-Help</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="book-price">Price ($)</label>
+                        <input type="number" class="form-control" id="book-price" min="0" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="book-stock">Stock</label>
+                        <input type="number" class="form-control" id="book-stock" min="0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="book-description">Description</label>
+                        <textarea class="form-control" id="book-description" rows="4"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Save Book</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Data Models and Initial Data
+        const initialBooks = [
+            {
+                id: 1,
+                title: "The Great Gatsby",
+                author: "F. Scott Fitzgerald",
+                genre: "Fiction",
+                price: 12.99,
+                stock: 15,
+                description: "A classic novel of the Jazz Age, exploring themes of idealism, resistance to change, social upheaval, and excess."
+            },
+            {
+                id: 2,
+                title: "To Kill a Mockingbird",
+                author: "Harper Lee",
+                genre: "Fiction",
+                price: 14.50,
+                stock: 10,
+                description: "A gripping, heart-wrenching tale of race and class, innocence and injustice, hatred and love in the Deep South."
+            },
+            {
+                id: 3,
+                title: "1984",
+                author: "George Orwell",
+                genre: "Science Fiction",
+                price: 10.99,
+                stock: 20,
+                description: "A dystopian social science fiction novel that examines the consequences of totalitarianism, mass surveillance, and repressive regimentation."
+            },
+            {
+                id: 4,
+                title: "Pride and Prejudice",
+                author: "Jane Austen",
+                genre: "Romance",
+                price: 9.99,
+                stock: 18,
+                description: "A romantic novel of manners that depicts the emotional development of protagonist Elizabeth Bennet."
+            },
+            {
+                id: 5,
+                title: "The Hobbit",
+                author: "J.R.R. Tolkien",
+                genre: "Fantasy",
+                price: 15.99,
+                stock: 12,
+                description: "A fantasy novel about the adventures of hobbit Bilbo Baggins, who is hired as a burglar by a group of dwarves."
+            },
+            {
+                id: 6,
+                title: "Harry Potter and the Sorcerer's Stone",
+                author: "J.K. Rowling",
+                genre: "Fantasy",
+                price: 16.99,
+                stock: 25,
+                description: "The first novel in the Harry Potter series, following Harry Potter, a young wizard who discovers his magical heritage."
+            },
+            {
+                id: 7,
+                title: "The Catcher in the Rye",
+                author: "J.D. Salinger",
+                genre: "Fiction",
+                price: 11.25,
+                stock: 8,
+                description: "A controversial novel originally published for adults, it has since become popular with adolescent readers for its themes of teenage angst and alienation."
+            },
+            {
+                id: 8,
+                title: "The Lord of the Rings",
+                author: "J.R.R. Tolkien",
+                genre: "Fantasy",
+                price: 24.99,
+                stock: 14,
+                description: "An epic high fantasy novel written as a sequel to Tolkien's earlier work, The Hobbit."
+            }
+        ];
+
+        const initialUsers = [
+            {
+                id: 1,
+                name: "Admin User",
+                email: "admin@booknook.com",
+                password: "admin123",
+                role: "admin"
+            },
+            {
+                id: 2,
+                name: "John Doe",
+                email: "john@example.com",
+                password: "password123",
+                role: "customer"
+            }
+        ];
+
+        // Application State
+        let currentUser = null;
+        let books = [];
+        let users = [];
+        let cart = [];
+        let orders = [];
+
+        // DOM Elements
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userGreeting = document.getElementById('user-greeting');
+        const usernameDisplay = document.getElementById('username-display');
+        const adminOnlyElements = document.querySelectorAll('.admin-only');
+        const authModal = document.getElementById('auth-modal');
+        const bookModal = document.getElementById('book-modal');
+        const bookFormModal = document.getElementById('book-form-modal');
+        const closeModalButtons = document.querySelectorAll('.close-modal');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const checkoutForm = document.getElementById('checkout-form');
+        const bookForm = document.getElementById('book-form');
+        const addBookBtn = document.getElementById('add-book-btn');
+        const searchBooksBtn = document.getElementById('search-books');
+        const bookSearchInput = document.getElementById('book-search');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Initialize Application
+        function initApp() {
+            // Load data from localStorage or use initial data
+            books = JSON.parse(localStorage.getItem('books')) || initialBooks;
+            users = JSON.parse(localStorage.getItem('users')) || initialUsers;
+            cart = JSON.parse(localStorage.getItem('cart')) || [];
+            orders = JSON.parse(localStorage.getItem('orders')) || [];
+            currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+            // Update UI based on current user
+            updateUserUI();
+
+            // Render initial data
+            renderFeaturedBooks();
+            renderAllBooks();
+            renderCart();
+            renderOrders();
+            renderAdminDashboard();
+
+            // Set up event listeners
+            setupEventListeners();
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Navigation
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.getAttribute('data-page');
+                    showPage(pageId);
+                });
+            });
+
+            // Authentication
+            loginBtn.addEventListener('click', () => {
+                showAuthModal();
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                logout();
+            });
+
+            // Modal close buttons
+            closeModalButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    closeAllModals();
+                });
+            });
+
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === authModal) {
+                    closeAllModals();
+                }
+                if (e.target === bookModal) {
+                    closeAllModals();
+                }
+                if (e.target === bookFormModal) {
+                    closeAllModals();
+                }
+            });
+
+            // Forms
+            loginForm.addEventListener('submit', handleLogin);
+            registerForm.addEventListener('submit', handleRegister);
+            checkoutForm.addEventListener('submit', handleCheckout);
+            bookForm.addEventListener('submit', handleBookFormSubmit);
+
+            // Search
+            searchBooksBtn.addEventListener('click', handleBookSearch);
+            bookSearchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') {
+                    handleBookSearch();
+                }
+            });
+
+            // Admin
+            addBookBtn.addEventListener('click', () => {
+                showBookForm();
+            });
+
+            // Tabs
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    activateTab(tabId);
+                });
+            });
+        }
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Special handling for checkout page
+            if (pageId === 'checkout') {
+                if (!currentUser) {
+                    alert('Please login to proceed to checkout');
+                    showAuthModal();
+                    return;
+                }
+                if (cart.length === 0) {
+                    alert('Your cart is empty. Add some books before checking out.');
+                    showPage('books');
+                    return;
+                }
+            }
+
+            // Special handling for admin page
+            if (pageId === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+                alert('Access denied. Admin privileges required.');
+                return;
+            }
+
+            // Hide all pages
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Authentication Functions
+        function showAuthModal() {
+            authModal.classList.add('active');
+            activateTab('login');
+        }
+
+        function closeAllModals() {
+            authModal.classList.remove('active');
+            bookModal.classList.remove('active');
+            bookFormModal.classList.remove('active');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateUserUI();
+                closeAllModals();
+                alert(`Welcome back, ${user.name}!`);
+            } else {
+                alert('Invalid email or password. Please try again.');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm').value;
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match. Please try again.');
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                alert('An account with this email already exists. Please login instead.');
+                return;
+            }
+
+            const newUser = {
+                id: users.length + 1,
+                name,
+                email,
+                password,
+                role: 'customer'
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            updateUserUI();
+            closeAllModals();
+            alert(`Account created successfully! Welcome to BookNook, ${name}!`);
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUserUI();
+            showPage('home');
+            alert('You have been logged out successfully.');
+        }
+
+        function updateUserUI() {
+            if (currentUser) {
+                loginBtn.classList.add('d-none');
+                logoutBtn.classList.remove('d-none');
+                userGreeting.classList.remove('d-none');
+                usernameDisplay.textContent = currentUser.name;
+
+                // Show/hide admin elements based on role
+                if (currentUser.role === 'admin') {
+                    adminOnlyElements.forEach(el => el.classList.remove('d-none'));
+                } else {
+                    adminOnlyElements.forEach(el => el.classList.add('d-none'));
+                }
+            } else {
+                loginBtn.classList.remove('d-none');
+                logoutBtn.classList.add('d-none');
+                userGreeting.classList.add('d-none');
+                adminOnlyElements.forEach(el => el.classList.add('d-none'));
+            }
+        }
+
+        // Book Functions
+        function renderFeaturedBooks() {
+            const featuredBooksContainer = document.getElementById('featured-books');
+            featuredBooksContainer.innerHTML = '';
+
+            // Show first 4 books as featured
+            const featuredBooks = books.slice(0, 4);
+            
+            featuredBooks.forEach(book => {
+                const bookCard = createBookCard(book);
+                featuredBooksContainer.appendChild(bookCard);
+            });
+        }
+
+        function renderAllBooks() {
+            const allBooksContainer = document.getElementById('all-books');
+            allBooksContainer.innerHTML = '';
+
+            books.forEach(book => {
+                const bookCard = createBookCard(book);
+                allBooksContainer.appendChild(bookCard);
+            });
+        }
+
+        function createBookCard(book) {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.innerHTML = `
+                <div class="book-image">
+                    <span>${book.title.substring(0, 2)}</span>
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">${book.title}</h3>
+                    <p class="book-author">by ${book.author}</p>
+                    <p class="book-price">$${book.price.toFixed(2)}</p>
+                    <button class="btn btn-primary add-to-cart" data-id="${book.id}">Add to Cart</button>
+                    <button class="btn btn-outline view-details" data-id="${book.id}">Details</button>
+                </div>
+            `;
+
+            // Add event listeners
+            card.querySelector('.add-to-cart').addEventListener('click', () => {
+                addToCart(book.id);
+            });
+
+            card.querySelector('.view-details').addEventListener('click', () => {
+                showBookDetails(book.id);
+            });
+
+            return card;
+        }
+
+        function showBookDetails(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            const bookDetailContent = document.getElementById('book-detail-content');
+            bookDetailContent.innerHTML = `
+                <div class="book-detail-image">
+                    <span>${book.title.substring(0, 2)}</span>
+                </div>
+                <div>
+                    <h2>${book.title}</h2>
+                    <p class="book-author">by ${book.author}</p>
+                    <p><strong>Genre:</strong> ${book.genre}</p>
+                    <p><strong>Price:</strong> $${book.price.toFixed(2)}</p>
+                    <p><strong>In Stock:</strong> ${book.stock}</p>
+                    <p class="mt-2">${book.description}</p>
+                    <div class="mt-2">
+                        <button class="btn btn-primary add-to-cart-detail" data-id="${book.id}">Add to Cart</button>
+                    </div>
+                </div>
+            `;
+
+            // Add event listener for add to cart button in detail view
+            bookDetailContent.querySelector('.add-to-cart-detail').addEventListener('click', () => {
+                addToCart(book.id);
+                bookModal.classList.remove('active');
+            });
+
+            bookModal.classList.add('active');
+        }
+
+        function handleBookSearch() {
+            const searchTerm = bookSearchInput.value.toLowerCase();
+            
+            if (!searchTerm) {
+                renderAllBooks();
+                return;
+            }
+
+            const filteredBooks = books.filter(book => 
+                book.title.toLowerCase().includes(searchTerm) ||
+                book.author.toLowerCase().includes(searchTerm) ||
+                book.genre.toLowerCase().includes(searchTerm)
+            );
+
+            const allBooksContainer = document.getElementById('all-books');
+            allBooksContainer.innerHTML = '';
+
+            if (filteredBooks.length === 0) {
+                allBooksContainer.innerHTML = '<p class="text-center">No books found matching your search.</p>';
+                return;
+            }
+
+            filteredBooks.forEach(book => {
+                const bookCard = createBookCard(book);
+                allBooksContainer.appendChild(bookCard);
+            });
+        }
+
+        // Cart Functions
+        function addToCart(bookId) {
+            if (!currentUser) {
+                alert('Please login to add items to your cart.');
+                showAuthModal();
+                return;
+            }
+
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            const existingItem = cart.find(item => item.bookId === bookId);
+            
+            if (existingItem) {
+                if (existingItem.quantity < book.stock) {
+                    existingItem.quantity += 1;
+                } else {
+                    alert(`Sorry, only ${book.stock} copies of "${book.title}" are available.`);
+                    return;
+                }
+            } else {
+                if (book.stock > 0) {
+                    cart.push({
+                        id: Date.now(),
+                        bookId: bookId,
+                        title: book.title,
+                        author: book.author,
+                        price: book.price,
+                        quantity: 1
+                    });
+                } else {
+                    alert(`Sorry, "${book.title}" is currently out of stock.`);
+                    return;
+                }
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+            alert(`"${book.title}" added to cart!`);
+        }
+
+        function renderCart() {
+            const cartContent = document.getElementById('cart-content');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+            
+            if (cart.length === 0) {
+                cartContent.innerHTML = '';
+                emptyCartMessage.classList.remove('d-none');
+                return;
+            }
+
+            emptyCartMessage.classList.add('d-none');
+            
+            let cartHTML = `
+                <div class="cart-items">
+            `;
+
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                cartHTML += `
+                    <div class="cart-item">
+                        <div class="cart-item-image">
+                            <span>${item.title.substring(0, 2)}</span>
+                        </div>
+                        <div class="cart-item-details">
+                            <h3 class="cart-item-title">${item.title}</h3>
+                            <p class="book-author">by ${item.author}</p>
+                            <p class="cart-item-price">$${item.price.toFixed(2)}</p>
+                        </div>
+                        <div class="cart-item-actions">
+                            <div class="quantity-control">
+                                <button class="quantity-btn decrease-quantity" data-id="${item.id}">-</button>
+                                <input type="number" class="quantity-input" value="${item.quantity}" min="1" data-id="${item.id}">
+                                <button class="quantity-btn increase-quantity" data-id="${item.id}">+</button>
+                            </div>
+                            <button class="btn btn-danger remove-item" data-id="${item.id}">Remove</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const shipping = 5.00;
+            const total = subtotal + shipping;
+
+            cartHTML += `
+                </div>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span>$${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping:</span>
+                        <span>$${shipping.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total:</span>
+                        <span>$${total.toFixed(2)}</span>
+                    </div>
+                    <button class="btn btn-primary mt-2" id="proceed-checkout" style="width: 100%;">Proceed to Checkout</button>
+                </div>
+            `;
+
+            cartContent.innerHTML = cartHTML;
+
+            // Add event listeners for cart actions
+            document.querySelectorAll('.decrease-quantity').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const itemId = parseInt(e.target.getAttribute('data-id'));
+                    updateCartItemQuantity(itemId, -1);
+                });
+            });
+
+            document.querySelectorAll('.increase-quantity').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const itemId = parseInt(e.target.getAttribute('data-id'));
+                    updateCartItemQuantity(itemId, 1);
+                });
+            });
+
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const itemId = parseInt(e.target.getAttribute('data-id'));
+                    const newQuantity = parseInt(e.target.value);
+                    if (newQuantity > 0) {
+                        setCartItemQuantity(itemId, newQuantity);
+                    } else {
+                        e.target.value = 1;
+                    }
+                });
+            });
+
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const itemId = parseInt(e.target.getAttribute('data-id'));
+                    removeFromCart(itemId);
+                });
+            });
+
+            document.getElementById('proceed-checkout').addEventListener('click', () => {
+                showPage('checkout');
+                updateCheckoutSummary(subtotal, shipping, total);
+            });
+        }
+
+        function updateCartItemQuantity(itemId, change) {
+            const item = cart.find(i => i.id === itemId);
+            if (!item) return;
+
+            const book = books.find(b => b.id === item.bookId);
+            if (!book) return;
+
+            const newQuantity = item.quantity + change;
+            
+            if (newQuantity < 1) {
+                removeFromCart(itemId);
+                return;
+            }
+
+            if (newQuantity > book.stock) {
+                alert(`Sorry, only ${book.stock} copies of "${book.title}" are available.`);
+                return;
+            }
+
+            item.quantity = newQuantity;
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function setCartItemQuantity(itemId, quantity) {
+            const item = cart.find(i => i.id === itemId);
+            if (!item) return;
+
+            const book = books.find(b => b.id === item.bookId);
+            if (!book) return;
+
+            if (quantity > book.stock) {
+                alert(`Sorry, only ${book.stock} copies of "${book.title}" are available.`);
+                quantity = book.stock;
+            }
+
+            item.quantity = quantity;
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function updateCheckoutSummary(subtotal, shipping, total) {
+            document.getElementById('checkout-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('checkout-shipping').textContent = `$${shipping.toFixed(2)}`;
+            document.getElementById('checkout-total').textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Checkout Functions
+        function handleCheckout(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                alert('Please login to complete your purchase.');
+                showAuthModal();
+                return;
+            }
+
+            if (cart.length === 0) {
+                alert('Your cart is empty. Add some books before checking out.');
+                showPage('books');
+                return;
+            }
+
+            // Validate stock before processing order
+            for (const item of cart) {
+                const book = books.find(b => b.id === item.bookId);
+                if (!book || book.stock < item.quantity) {
+                    alert(`Sorry, "${item.title}" is no longer available in the requested quantity. Please update your cart.`);
+                    renderCart();
+                    showPage('cart');
+                    return;
+                }
+            }
+
+            // Process the order
+            const order = {
+                id: Date.now(),
+                userId: currentUser.id,
+                date: new Date().toISOString(),
+                items: [...cart],
+                subtotal: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                shipping: 5.00,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) + 5.00,
+                status: 'completed'
+            };
+
+            // Update book stock
+            cart.forEach(item => {
+                const book = books.find(b => b.id === item.bookId);
+                if (book) {
+                    book.stock -= item.quantity;
+                }
+            });
+
+            // Save changes
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            localStorage.setItem('books', JSON.stringify(books));
+
+            // Clear cart
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            // Update UI
+            renderCart();
+            renderOrders();
+            renderAllBooks();
+            renderAdminDashboard();
+
+            // Show confirmation
+            alert(`Thank you for your order! Your order #${order.id} has been placed successfully.`);
+            showPage('orders');
+        }
+
+        // Orders Functions
+        function renderOrders() {
+            const ordersContent = document.getElementById('orders-content');
+            const noOrdersMessage = document.getElementById('no-orders-message');
+
+            const userOrders = orders.filter(order => order.userId === currentUser?.id);
+            
+            if (userOrders.length === 0) {
+                ordersContent.innerHTML = '';
+                noOrdersMessage.classList.remove('d-none');
+                return;
+            }
+
+            noOrdersMessage.classList.add('d-none');
+            
+            let ordersHTML = '';
+
+            userOrders.forEach(order => {
+                ordersHTML += `
+                    <div class="cart-summary mb-2">
+                        <div class="d-flex justify-between align-center mb-1">
+                            <h3>Order #${order.id}</h3>
+                            <span>${new Date(order.date).toLocaleDateString()}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Status:</span>
+                            <span>${order.status}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span>$${order.subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping:</span>
+                            <span>$${order.shipping.toFixed(2)}</span>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Total:</span>
+                            <span>$${order.total.toFixed(2)}</span>
+                        </div>
+                        <div class="mt-1">
+                            <h4>Items:</h4>
+                            <ul>
+                                ${order.items.map(item => `
+                                    <li>${item.title} by ${item.author} - $${item.price.toFixed(2)} x ${item.quantity}</li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            });
+
+            ordersContent.innerHTML = ordersHTML;
+        }
+
+        // Admin Functions
+        function renderAdminDashboard() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            // Update stats
+            document.getElementById('total-books').textContent = books.length;
+            document.getElementById('total-orders').textContent = orders.length;
+            document.getElementById('total-revenue').textContent = `$${orders.reduce((sum, order) => sum + order.total, 0).toFixed(2)}`;
+            document.getElementById('low-stock').textContent = books.filter(book => book.stock < 5).length;
+
+            // Render inventory table
+            const inventoryTable = document.getElementById('inventory-table');
+            inventoryTable.innerHTML = '';
+
+            books.forEach(book => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${book.id}</td>
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td>$${book.price.toFixed(2)}</td>
+                    <td>${book.stock}</td>
+                    <td>
+                        <button class="btn btn-warning edit-book" data-id="${book.id}">Edit</button>
+                        <button class="btn btn-danger delete-book" data-id="${book.id}">Delete</button>
+                    </td>
+                `;
+
+                inventoryTable.appendChild(row);
+            });
+
+            // Add event listeners for edit and delete buttons
+            document.querySelectorAll('.edit-book').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const bookId = parseInt(e.target.getAttribute('data-id'));
+                    showBookForm(bookId);
+                });
+            });
+
+            document.querySelectorAll('.delete-book').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const bookId = parseInt(e.target.getAttribute('data-id'));
+                    deleteBook(bookId);
+                });
+            });
+
+            // Update reports
+            updateReports();
+        }
+
+        function showBookForm(bookId = null) {
+            const formTitle = document.getElementById('book-form-title');
+            const form = document.getElementById('book-form');
+            
+            if (bookId) {
+                // Edit existing book
+                const book = books.find(b => b.id === bookId);
+                if (!book) return;
+                
+                formTitle.textContent = 'Edit Book';
+                document.getElementById('book-id').value = book.id;
+                document.getElementById('book-title').value = book.title;
+                document.getElementById('book-author').value = book.author;
+                document.getElementById('book-genre').value = book.genre;
+                document.getElementById('book-price').value = book.price;
+                document.getElementById('book-stock').value = book.stock;
+                document.getElementById('book-description').value = book.description;
+            } else {
+                // Add new book
+                formTitle.textContent = 'Add New Book';
+                form.reset();
+                document.getElementById('book-id').value = '';
+            }
+            
+            bookFormModal.classList.add('active');
+        }
+
+        function handleBookFormSubmit(e) {
+            e.preventDefault();
+            
+            const bookId = document.getElementById('book-id').value;
+            const title = document.getElementById('book-title').value;
+            const author = document.getElementById('book-author').value;
+            const genre = document.getElementById('book-genre').value;
+            const price = parseFloat(document.getElementById('book-price').value);
+            const stock = parseInt(document.getElementById('book-stock').value);
+            const description = document.getElementById('book-description').value;
+
+            if (bookId) {
+                // Update existing book
+                const bookIndex = books.findIndex(b => b.id === parseInt(bookId));
+                if (bookIndex !== -1) {
+                    books[bookIndex] = {
+                        ...books[bookIndex],
+                        title,
+                        author,
+                        genre,
+                        price,
+                        stock,
+                        description
+                    };
+                }
+            } else {
+                // Add new book
+                const newBook = {
+                    id: books.length > 0 ? Math.max(...books.map(b => b.id)) + 1 : 1,
+                    title,
+                    author,
+                    genre,
+                    price,
+                    stock,
+                    description
+                };
+                books.push(newBook);
+            }
+
+            // Save to localStorage
+            localStorage.setItem('books', JSON.stringify(books));
+
+            // Update UI
+            renderAllBooks();
+            renderFeaturedBooks();
+            renderAdminDashboard();
+
+            // Close modal and show confirmation
+            closeAllModals();
+            alert(`Book "${title}" has been ${bookId ? 'updated' : 'added'} successfully.`);
+        }
+
+        function deleteBook(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            if (confirm(`Are you sure you want to delete "${book.title}"? This action cannot be undone.`)) {
+                books = books.filter(b => b.id !== bookId);
+                localStorage.setItem('books', JSON.stringify(books));
+
+                // Update UI
+                renderAllBooks();
+                renderFeaturedBooks();
+                renderAdminDashboard();
+
+                alert(`Book "${book.title}" has been deleted successfully.`);
+            }
+        }
+
+        function updateReports() {
+            // For simplicity, we'll just show all-time stats
+            const periodOrders = orders.length;
+            const periodRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+            const periodBooks = orders.reduce((sum, order) => 
+                sum + order.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0);
+            const avgOrder = periodOrders > 0 ? periodRevenue / periodOrders : 0;
+
+            document.getElementById('period-orders').textContent = periodOrders;
+            document.getElementById('period-revenue').textContent = `$${periodRevenue.toFixed(2)}`;
+            document.getElementById('period-books').textContent = periodBooks;
+            document.getElementById('avg-order').textContent = `$${avgOrder.toFixed(2)}`;
+
+            // Calculate top selling books
+            const bookSales = {};
+            orders.forEach(order => {
+                order.items.forEach(item => {
+                    if (!bookSales[item.bookId]) {
+                        bookSales[item.bookId] = {
+                            title: item.title,
+                            author: item.author,
+                            quantity: 0,
+                            revenue: 0
+                        };
+                    }
+                    bookSales[item.bookId].quantity += item.quantity;
+                    bookSales[item.bookId].revenue += item.price * item.quantity;
+                });
+            });
+
+            // Sort by quantity sold and take top 5
+            const topBooks = Object.values(bookSales)
+                .sort((a, b) => b.quantity - a.quantity)
+                .slice(0, 5);
+
+            // Render top books table
+            const topBooksTable = document.getElementById('top-books-table');
+            topBooksTable.innerHTML = '';
+
+            if (topBooks.length === 0) {
+                topBooksTable.innerHTML = '<tr><td colspan="4" class="text-center">No sales data available</td></tr>';
+                return;
+            }
+
+            topBooks.forEach(book => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td>${book.quantity}</td>
+                    <td>$${book.revenue.toFixed(2)}</td>
+                `;
+                topBooksTable.appendChild(row);
+            });
+        }
+
+        // Tab Functions
+        function activateTab(tabId) {
+            // Deactivate all tabs
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Activate selected tab
+            document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+        }
+
+        // Initialize the application when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
